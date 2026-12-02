@@ -1233,7 +1233,7 @@ fn loft_plan_by(sections: &[(Plane, Loop2)], joins: LoftJoins) -> Result<(LoftPi
     // The smlib wrapper's `MAX_CURVES` bounds the curves in all its sections (and stations): matching
     // can give each section more segments than the largest has, so past that bound the sections
     // are re-split instead, to no more than the largest has.
-    if pieces.iter().map(|(_, p)| p.len()).sum::<usize>() > solidcraft_smlib::sweeps::MAX_CURVES {
+    if pieces.iter().map(|(_, p)| p.len()).sum::<usize>() > solidcore_ops::isolated::sweeps::MAX_CURVES {
         pieces = loft_pieces_of(&loft_numbered_runs(&numbered, reversed, true, joins)?);
     }
     Ok((pieces, first))
@@ -1271,7 +1271,7 @@ fn loft_with_rails_by(sections: &[(Plane, Loop2)], joins: LoftJoins, rails: &[Ve
     let runs = joins.is_some();
     let mut pieces = loft_pieces_of(&loops);
     let mut all = crate::smlib_sweeps::rail_curves(&pieces, rails, fit, runs)?;
-    if all.iter().map(Vec::len).sum::<usize>() > solidcraft_smlib::sweeps::MAX_CURVES {
+    if all.iter().map(Vec::len).sum::<usize>() > solidcore_ops::isolated::sweeps::MAX_CURVES {
         pieces = loft_pieces_of(&loft_numbered_runs(&numbered, reversed, true, joins)?);
         all = crate::smlib_sweeps::rail_curves(&pieces, rails, fit, runs)?;
     }
@@ -1417,7 +1417,7 @@ fn smlib_loft_regions_by(
     // `loft_regions` bounded.
     if !resplit
         && (sections.iter().any(|(_, pieces)| pieces.len() > MAX_SEGS)
-            || sections.iter().map(|(_, pieces)| pieces.len()).sum::<usize>() > solidcraft_smlib::sweeps::MAX_CURVES)
+            || sections.iter().map(|(_, pieces)| pieces.len()).sum::<usize>() > solidcore_ops::isolated::sweeps::MAX_CURVES)
     {
         return smlib_loft_regions_by(outlines, planes, numbered, reversed, true, joins);
     }
