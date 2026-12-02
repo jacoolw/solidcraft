@@ -4,7 +4,8 @@
 //! ([`crate::section_reach`]); ops converts records' numbers and forwards.
 
 use crate::section_reach::{self as kernel, CutPlane};
-use solidcore::geom::vector3d::Vec3;
+use cad_values::Vec3;
+use solidcraft_math::prelude::*;
 use solidcore_record::{Plane, Region2, Seg2};
 
 pub use crate::section_reach::JogEdge;
