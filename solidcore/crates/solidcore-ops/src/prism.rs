@@ -798,6 +798,15 @@ pub fn loop_holds(lp: &Loop2, p: Vec2) -> Option<bool> {
     convert::loop2(lp).holds(convert::vec2(p))
 }
 
+/// How far `region` reaches along the unit `d`, as its least and greatest coordinates along
+/// it, each within `eps` ([`kp::Region2::extent_along`]). `None` for a `d` that is not finite
+/// and of unit length, an `eps` that is not finite and positive, an empty or malformed loop,
+/// or a span that will not tighten.
+#[must_use]
+pub fn region_extent_along(region: &Region2, d: Vec2, eps: f64) -> Option<(f64, f64)> {
+    convert::region2(region).extent_along(convert::vec2(d), eps)
+}
+
 /// Where a point lies against a planar region ([`region_place`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RegionPlace {
