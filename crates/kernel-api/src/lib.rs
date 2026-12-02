@@ -39,6 +39,7 @@ pub mod exchange;
 pub mod foot_blend;
 pub mod hatch;
 pub mod held;
+pub mod mesh;
 pub mod modelling;
 pub mod planar;
 pub mod points;
@@ -66,8 +67,9 @@ pub use held::{
     EdgeExact, FaceExact, HeldBody, HeldCurve, HeldCurveKind, HeldEdge, HeldFace, HeldHistory, HeldKernel, HeldLoop, HeldMass, HeldMesh, HeldPlane,
     HeldRegion, HeldShell, HeldSplitTool, HeldSurface, HeldTopology, StoredBody, Validity,
 };
+pub use mesh::{MeshRebuilt, MeshRefused, Meshes, ReconstructionKind};
 pub use modelling::{
-    Axis2, BoolOp, ChamferSide, DraftCorner, ExtrudeSides, FilletTurn, Modelling, OneCurve, Primitive, RevolveSides, SpaceSeg, SplitTool, SweptCurve,
+    Axis2, BoolOp, ChamferSide, DraftCorner, ExtrudeSides, FilletTurn, FootBlendEdge, Modelling, OneCurve, Primitive, RevolveSides, SpaceSeg, SplitTool, SweptCurve,
     Taper, TrimKeep,
 };
 pub use planar::{Planar, PlanarRefused};
@@ -153,6 +155,8 @@ pub enum OpKind {
     Affine,
     /// Curves queried and splines fitted ([`Curves`]).
     Curves,
+    /// Source meshes rebuilt as solids ([`Meshes`]).
+    Mesh,
     /// Developable surfaces laid flat, and curves carried into the flat by proved cubic pieces
     /// ([`Developables`]).
     Developables,
@@ -201,6 +205,7 @@ impl OpKind {
         OpKind::Projection,
         OpKind::Affine,
         OpKind::Curves,
+        OpKind::Mesh,
         OpKind::Developables,
         OpKind::Threads,
         OpKind::Dxf,
@@ -238,6 +243,7 @@ impl OpKind {
             OpKind::Projection => "projection",
             OpKind::Affine => "affine",
             OpKind::Curves => "curves",
+            OpKind::Mesh => "mesh",
             OpKind::Developables => "developables",
             OpKind::Threads => "threads",
             OpKind::Dxf => "dxf",

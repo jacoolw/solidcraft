@@ -17,6 +17,7 @@ mod dxf;
 pub(crate) mod exchange;
 mod foot_blend;
 mod hatch;
+mod mesh;
 mod modelling;
 #[cfg(feature = "backend-occt")]
 mod occt;

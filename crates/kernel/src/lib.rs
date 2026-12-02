@@ -511,6 +511,7 @@ pub use route::fillet_removing;
 pub use route::fillet_setback;
 pub use route::hatch;
 pub use route::held_kernel;
+pub use route::mesh;
 pub use route::loft;
 pub use route::loft_regions;
 pub use route::loft_regions_joined;
