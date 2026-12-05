@@ -673,7 +673,8 @@ pub fn cylinder_projection(
 /// `((sqrt 2 - 1)^2 / 2) r r'^2` off the ball's circle between square faces.
 ///
 /// `None` for curve ends within `tol` of each other (one point gives no one circle), a frame that
-/// is not orthonormal, a start direction along the chord, an end direction not square to the
+/// is not orthonormal, an end where the curve's derivative is zero (it gives no direction there),
+/// a start direction along the chord, an end direction not square to the
 /// radius, a circle that stands off the chord by no more than `tol` (the curve is then as much its
 /// chord as that circle, and its end directions give no radius), or a curve further than `tol` off
 /// the circle.
@@ -690,15 +691,18 @@ pub fn end_tangent_circle_projection(
     let k = crate::Kernel::default();
     let native = crate::curve::from_parameters::from_parameters(&k, curve, interval).ok()?;
     let local = |p: Vec3| crate::prism::profile::to_local(target, p);
-    // The curve's end and its direction there, in the frame: its first derivative, mapped as the
-    // frame maps points (an affine map), made a unit direction. At a knot, `from_left` reads the
-    // span that starts there (`Side::Left`) and its opposite the span that ends there, so each end
-    // is read on the curve's own side.
+    let (_, x_axis, y_axis, _) = crate::prism::profile::axes(target);
+    // The curve's end and its direction there, in the frame: its first derivative read along the
+    // frame's axes, made a unit direction. How fast the curve runs along its parameter scales the
+    // derivative but never turns it, so only a zero or non-finite one gives no direction. At a
+    // knot, `from_left` reads the span that starts there (`Side::Left`) and its opposite the span
+    // that ends there, so each end is read on the curve's own side.
     let end_of = |t: f64, from_left: bool| {
         let d = native.curve.evaluate(&k, t, 1, from_left, true).ok()?;
         let (p, v) = (*d.first()?, *d.get(1)?);
-        let (q, r) = (local(p), local(p + v));
-        Some((q, crate::math::unit_between_2d([q.x, q.y], [r.x, r.y])?))
+        let (dx, dy) = (v.dot(x_axis), v.dot(y_axis));
+        let speed = crate::math::det::hypot(dx, dy);
+        (speed > 0.0 && speed.is_finite()).then(|| (local(p), [dx / speed, dy / speed]))
     };
     let (a, start) = end_of(native.interval.min(), true)?;
     let (b, end) = end_of(native.interval.max(), false)?;
@@ -1094,6 +1098,28 @@ mod tests {
                 "{pieces:?}"
             );
             assert!(read(&curve, interval, 0.00025).is_none(), "{quarters}");
+        }
+        // However slowly or fast the quarter is traced, it is the same curve: over a parameter
+        // 1e10 long its derivative is about 1.7e-10 long, over one 1e-10 long about 1.7e10, and
+        // it reads as the same quarter of the unit circle.
+        for span in [1e10, 1e-10] {
+            let curve = Curve::Spline {
+                knots: vec![0.0, 0.0, 0.0, 0.0, span, span, span, span],
+                points: quarter.map(|[x, y]| [x, y, 0.0]).to_vec(),
+            };
+            let pieces = read(&curve, [0.0, span], 0.001).unwrap();
+            let [PlanarPiece::Seg(Seg2::Arc {
+                center,
+                radius,
+                sweep,
+                ..
+            })] = pieces.as_slice()
+            else {
+                panic!("{span}: {pieces:?}")
+            };
+            assert!(center.length() < 1e-12, "{span}: {pieces:?}");
+            assert!((*radius - 1.0).abs() < 1e-12, "{span}: {pieces:?}");
+            assert!((*sweep - FRAC_PI_2).abs() < 1e-12, "{span}: {pieces:?}");
         }
         // A whole turn ends where it starts: one point gives no one circle. So does an exact
         // circle stopped 0.0001 of a quarter short of a whole turn, its ends 0.00014 apart; three
